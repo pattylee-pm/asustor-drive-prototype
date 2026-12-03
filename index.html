@@ -105,14 +105,18 @@
     .row-remove { border:0; background:transparent; color:#a0a9b5; border-radius:8px; padding:8px; }
     .row-remove:hover { color:#d54c4c; background:#fff2f1; }
     .empty-state { text-align:center; padding:36px 12px; color:#7c8798; }
-    .sync-options { display:grid; gap:10px; margin-top:22px; }
-    .sync-card { display:grid; grid-template-columns:22px 30px 1fr; gap:12px; align-items:start; padding:14px; border:1px solid #e0e6ee; border-radius:12px; cursor:pointer; }
-    .sync-card:has(input:checked) { border-color:#9ea1dd; background:#f8f8ff; box-shadow:0 0 0 2px #11127d0b; }
-    .sync-card input { margin-top:4px; }
-    .sync-symbol { font-size:23px; line-height:1.1; }
-    .sync-card strong { display:block; margin-bottom:2px; font-size:13px; }
-    .sync-card p { margin:0; color:#738096; font-size:12px; }
-    .more-link { border:0; padding:0; color:#6a72bb; background:transparent; font-size:11px; text-decoration:underline; }
+    .sync-settings { display:flex; align-items:flex-start; gap:14px; margin-top:22px; }
+    .more-settings { min-width:58px; min-height:54px; padding:8px; color:#8490a2; background:#f5f6f8; border-color:#dfe3e8; font-size:11px; }
+    .sync-summary { display:grid; gap:5px; padding-top:2px; }
+    .sync-summary-item { display:flex; align-items:center; gap:8px; color:#33415a; font-size:12px; font-weight:650; }
+    .sync-summary-icon { width:14px; text-align:center; color:var(--green); }
+    .info-list { display:grid; gap:0; }
+    .info-item { display:grid; grid-template-columns:34px 1fr; gap:10px; align-items:center; padding:13px 10px; border:1px solid #e0e6ee; border-bottom:0; }
+    .info-item:first-child { border-radius:9px 9px 0 0; }
+    .info-item:last-child { border-bottom:1px solid #e0e6ee; border-radius:0 0 9px 9px; }
+    .info-icon { text-align:center; font-size:22px; }
+    .info-item strong { display:block; margin-bottom:2px; font-size:12px; }
+    .info-item p { margin:0; color:#66748a; font-size:11px; line-height:1.4; }
     .subfolder-line { display:flex; align-items:center; gap:9px; margin:18px 0 14px; color:#4d5a70; font-size:12px; }
     .display-name { max-width:440px; }
     .alert { display:none; margin-top:14px; padding:10px 12px; border-radius:9px; color:#8d3f26; background:#fff4ec; font-size:12px; }
@@ -264,19 +268,13 @@
               <input id="displayName" type="text" value="ASUSTOR Drive_AS5304T-5F2G">
             </div>
 
-            <div class="sync-options" role="radiogroup" aria-label="本機檔案保留方式">
-              <label class="sync-card">
-                <input type="radio" name="syncMode" value="nas" checked>
-                <span class="sync-symbol">☁️</span><span><strong>僅 NAS 保留</strong><p>檔案不會下載到此裝置。開啟時需要連線至 NAS。</p></span>
-              </label>
-              <label class="sync-card">
-                <input type="radio" name="syncMode" value="auto">
-                <span class="sync-symbol">🟢</span><span><strong>依需求下載，自動釋放空間</strong><p>最近開啟的檔案可離線使用；長時間未開啟的檔案會自動回復為僅 NAS 保留。<button class="more-link" type="button" data-mode="auto">了解更多</button></p></span>
-              </label>
-              <label class="sync-card">
-                <input type="radio" name="syncMode" value="always">
-                <span class="sync-symbol">🟩</span><span><strong>一律保留在此裝置</strong><p>檔案永久保留在此裝置，可手動釋放磁碟空間並改為僅 NAS 保留。<button class="more-link" type="button" data-mode="always">了解更多</button></p></span>
-              </label>
+            <div class="sync-settings">
+              <button class="more-settings" id="moreSyncInfo" type="button" aria-haspopup="dialog" aria-controls="infoModal">⋮<br>More</button>
+              <div class="sync-summary" aria-label="檔案保留方式說明">
+                <div class="sync-summary-item"><span class="sync-summary-icon">☁</span>僅 NAS 保留</div>
+                <div class="sync-summary-item"><span class="sync-summary-icon">◉</span>依需求下載，自動釋放空間</div>
+                <div class="sync-summary-item"><span class="sync-summary-icon">●</span>一律保留在此裝置</div>
+              </div>
             </div>
             <div class="alert" id="mappingError">請至少設定一組完整的本機與 NAS 資料夾配對。</div>
           </div>
@@ -319,8 +317,14 @@
 
   <div class="modal-backdrop" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
     <div class="modal">
-      <div class="modal-head"><h3 id="infoTitle">同步方式說明</h3><button class="close" data-close-info aria-label="關閉" type="button">×</button></div>
-      <div class="modal-body" id="infoBody"></div>
+      <div class="modal-head"><h3 id="infoTitle">檔案保留方式</h3><button class="close" data-close-info aria-label="關閉" type="button">×</button></div>
+      <div class="modal-body">
+        <div class="info-list">
+          <div class="info-item"><span class="info-icon">☁️</span><span><strong>僅 NAS 保留</strong><p>檔案不會下載到此裝置。開啟檔案時需要連線至 NAS。</p></span></div>
+          <div class="info-item"><span class="info-icon">🟢</span><span><strong>依需求下載，自動釋放空間</strong><p>已開啟的檔案可供離線使用。超過指定期間未開啟的檔案會自動回復為僅 NAS 保留，以釋放磁碟空間。</p></span></div>
+          <div class="info-item"><span class="info-icon">🟩</span><span><strong>一律保留在此裝置</strong><p>檔案會永久保留在此裝置，可手動釋放磁碟空間並改為僅 NAS 保留。</p></span></div>
+        </div>
+      </div>
       <div class="modal-foot" style="justify-content:flex-end"><button class="btn primary" data-close-info type="button">了解</button></div>
     </div>
   </div>
@@ -501,16 +505,7 @@
         toast('已建立並選取「' + name.trim() + '」');
       });
 
-      const modeDetails = {
-        auto: '<div style="display:flex;gap:14px;align-items:flex-start"><span style="font-size:28px">🟢</span><div><strong>依需求下載，自動釋放空間</strong><p style="color:#68758a">開啟檔案時會下載到本機，讓你離線使用。若檔案超過指定期間未開啟，系統會自動移除本機副本；檔案仍安全保存在 NAS。</p></div></div>',
-        always: '<div style="display:flex;gap:14px;align-items:flex-start"><span style="font-size:28px">🟩</span><div><strong>一律保留在此裝置</strong><p style="color:#68758a">同步完成後，檔案會永久保留在此裝置，即使離線也能使用。你可以日後手動將個別資料夾改為「僅 NAS 保留」以釋放磁碟空間。</p></div></div>'
-      };
-      $$('.more-link').forEach(button => button.addEventListener('click', event => {
-        event.preventDefault();
-        event.stopPropagation();
-        $('#infoBody').innerHTML = modeDetails[button.dataset.mode];
-        $('#infoModal').classList.add('open');
-      }));
+      $('#moreSyncInfo').addEventListener('click', () => $('#infoModal').classList.add('open'));
       $$('[data-close-info]').forEach(button => button.addEventListener('click', () => $('#infoModal').classList.remove('open')));
       $('#infoModal').addEventListener('click', event => { if (event.target === $('#infoModal')) $('#infoModal').classList.remove('open'); });
 
@@ -533,9 +528,7 @@
           $('#progressBar').style.width = '100%';
           $('#resultIcon').textContent = '✅';
           $('#progressTitle').textContent = '同步已開始';
-          const mode = $('input[name="syncMode"]:checked').value;
-          const modeText = mode === 'nas' ? '僅 NAS 保留' : mode === 'auto' ? '依需求下載' : '一律保留在此裝置';
-          $('#progressCopy').textContent = ( $('#displayName').value.trim() || 'ASUSTOR Drive' ) + ' 已建立，保留方式：' + modeText + '。';
+          $('#progressCopy').textContent = ( $('#displayName').value.trim() || 'ASUSTOR Drive' ) + ' 已建立。';
           $('#progressDetails').textContent = '原型示範完成 · ' + mappings.length + ' 組資料夾配對';
           $('#doneButton').classList.remove('hidden');
         }, 1550);
